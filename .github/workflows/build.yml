@@ -8,7 +8,7 @@ on:
       - '.github/workflows/build.yml'
 
 env:
-  APP_VERSION: "1.1.1"
+  APP_VERSION: "1.2.0"
 
 jobs:
   build:
@@ -53,6 +53,15 @@ jobs:
           set -e
           APP="build/Build/Products/Release-iphoneos/DidiDraw.app"
           test -d "$APP" || { echo "❌ 没找到 DidiDraw.app"; find build/Build/Products -maxdepth 3 -name '*.app'; exit 1; }
+          WID="$APP/PlugIns/DidiDrawWidget.appex"
+          if [ -d "$WID" ]; then
+            echo "--- 签小组件 ---"
+            ldid -SWidget/DidiDrawWidget.entitlements "$WID/DidiDrawWidget"
+            ldid -e "$WID/DidiDrawWidget" | head -20
+          else
+            echo "⚠️ 没找到小组件扩展"
+            ls -R "$APP/PlugIns" 2>/dev/null || true
+          fi
           ldid -SSources/DidiDraw.entitlements "$APP/DidiDraw"
           echo "--- 签名校验 ---"
           ldid -e "$APP/DidiDraw" | head -20
